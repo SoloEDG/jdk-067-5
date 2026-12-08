@@ -1,5 +1,6 @@
 import { roundLimit } from '../shared/clock';
 import { DivergencePanel } from '../features/echoes';
+import { LongExposure, defaultIntervals } from '../features/longexposure';
 import { Mission } from '../features/goals';
 import { RelayStatus } from '../features/mechanisms';
 import { Timeline } from '../features/recording';
@@ -57,5 +58,13 @@ export function Workspace() {
       active={active} selected={review?.active ?? null} tick={world.tick} running={recording !== null}
       onSelect={id => dispatch({ type: 'select', id })} onSeek={tick => dispatch({ type: 'seek', tick })}
       onReplace={(id, interval) => dispatch({ type: 'edit', id, interval })} />
+    <LongExposure initialIntervals={defaultIntervals}
+      liveRounds={tapes.length === roundLimit ? tapes.map(tape => tape.frames.map(frame => frame.action)) : undefined}
+      onReplay={recording === null
+        ? (round, tick) => {
+          dispatch({ type: 'select', id: round });
+          dispatch({ type: 'seek', tick });
+        }
+        : undefined} />
   </main>;
 }
